@@ -1,0 +1,28 @@
+name: Charms → Dune Daily Sync
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # runs every day at 6:00 AM UTC
+  workflow_dispatch:        # lets you trigger it manually from GitHub UI
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run sync
+        env:
+          DUNE_API_KEY: ${{ secrets.DUNE_API_KEY }}
+          DUNE_NAMESPACE: ${{ secrets.DUNE_NAMESPACE }}
+        run: python charms_to_dune.py
